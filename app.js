@@ -110,7 +110,15 @@ function onSegment(seg) {
   const isRestish = seg.kind === 'rest' || seg.kind === 'await';
   $('restControls').hidden = !isRestish;
   $('tapHint').hidden = isRestish;
-  if (seg.kind === 'await') { awaiting = true; awaitStartMs = performance.now(); }
+  if (seg.kind === 'await') {
+    awaiting = true;
+    awaitStartMs = performance.now();
+    $('startNowBtn').textContent = STRINGS.startSet(seg.set + 1);
+    $('plus30Btn').hidden = true;
+  } else if (seg.kind === 'rest') {
+    $('startNowBtn').textContent = STRINGS.startNow;
+    $('plus30Btn').hidden = false;
+  }
   if (seg.rep > 0) buildRepBar(seg);
   else $('repBar').innerHTML = '';
 }
@@ -238,4 +246,25 @@ $('keepGoing').addEventListener('click', () => {
   $('confirmBtns').hidden = true;
   $('overlayWord').textContent = STRINGS.paused.toUpperCase();
   $('overlayHint').textContent = STRINGS.tapResume;
+});
+
+$('plus30Btn').addEventListener('click', (ev) => {
+  ev.stopPropagation();
+  const seg = tl.segments[segIdx];
+  if (seg.kind !== 'rest') return;
+  const e = elapsed();
+  const newE = Math.max(seg.startAt, e - 30);
+  shiftMs += (e - newE) * 1000;
+});
+
+$('startNowBtn').addEventListener('click', (ev) => {
+  ev.stopPropagation();
+  const seg = tl.segments[segIdx];
+  if (seg.kind === 'rest') {
+    const e = elapsed();
+    shiftMs -= (seg.startAt + seg.seconds - e) * 1000;
+  } else if (seg.kind === 'await') {
+    shiftMs += performance.now() - awaitStartMs;
+    awaiting = false;
+  }
 });
