@@ -165,3 +165,76 @@ document.addEventListener('visibilitychange', () => {
 
 $('againBtn').addEventListener('click', startWorkout);
 $('backBtn').addEventListener('click', () => { document.body.dataset.screen = 'setup'; document.body.dataset.phase = 'leadin'; });
+
+let resumeTimer = 0;
+
+function pauseWorkout() {
+  paused = true;
+  cancelSpeech();
+  $('overlayWord').textContent = STRINGS.paused.toUpperCase();
+  $('overlayHint').textContent = STRINGS.tapResume;
+  $('confirmBtns').hidden = true;
+  $('overlay').hidden = false;
+}
+
+function repStartInfo() {
+  const seg = tl.segments[segIdx];
+  if (seg.rep > 0) {
+    const firstIdx = tl.segments.findIndex(x => x.set === seg.set && x.rep === seg.rep);
+    return { idx: firstIdx, at: tl.segments[firstIdx].startAt };
+  }
+  return { idx: segIdx, at: seg.startAt };
+}
+
+function resumeWorkout() {
+  const { idx, at } = repStartInfo();
+  let n = 3;
+  $('overlayHint').textContent = '';
+  const step = () => {
+    if (!running) return;
+    if (n > 0) {
+      $('overlayWord').textContent = String(n);
+      say(String(n));
+      n--;
+      resumeTimer = setTimeout(step, 1000);
+    } else {
+      $('overlay').hidden = true;
+      segIdx = idx;
+      cueIdx = tl.cues.findIndex(c => c.at >= at);
+      if (cueIdx < 0) cueIdx = tl.cues.length;
+      shiftMs = performance.now() - startMs - at * 1000;
+      paused = false;
+      onSegment(tl.segments[segIdx]);
+    }
+  };
+  step();
+}
+
+$('run').addEventListener('click', (ev) => {
+  if (!running || awaiting) return;
+  if (ev.target.closest('#endBtn') || ev.target.closest('#restControls') || ev.target.closest('#overlay')) return;
+  const seg = tl.segments[segIdx];
+  if (seg.kind === 'rest') return;
+  if (!paused) pauseWorkout();
+});
+
+$('overlay').addEventListener('click', (ev) => {
+  if (ev.target.closest('#confirmBtns')) return;
+  if (paused && $('confirmBtns').hidden && $('overlayHint').textContent === STRINGS.tapResume) resumeWorkout();
+});
+
+$('endBtn').addEventListener('click', () => {
+  if (!paused) { paused = true; cancelSpeech(); }
+  clearTimeout(resumeTimer);
+  $('overlayWord').textContent = STRINGS.endConfirm;
+  $('overlayHint').textContent = '';
+  $('confirmBtns').hidden = false;
+  $('overlay').hidden = false;
+});
+
+$('confirmEnd').addEventListener('click', () => { $('overlay').hidden = true; stopWorkout(); });
+$('keepGoing').addEventListener('click', () => {
+  $('confirmBtns').hidden = true;
+  $('overlayWord').textContent = STRINGS.paused.toUpperCase();
+  $('overlayHint').textContent = STRINGS.tapResume;
+});
