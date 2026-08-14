@@ -224,7 +224,8 @@ $('overlay').addEventListener('click', (ev) => {
 });
 
 $('endBtn').addEventListener('click', () => {
-  if (!paused) { paused = true; cancelSpeech(); }
+  paused = true;
+  cancelSpeech();
   clearTimeout(resumeTimer);
   $('overlayWord').textContent = STRINGS.endConfirm;
   $('overlayHint').textContent = '';
