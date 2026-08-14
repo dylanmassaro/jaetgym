@@ -1,4 +1,5 @@
 import { STRINGS } from './theme.js';
+import { initAudio, say, click, cancelSpeech, speechAvailable } from './speech.js';
 
 const KEY = 'tempo.settings.v1';
 const DEFAULTS = { tempo: [3, 1, 1, 2], startsBy: 'lower', reps: 8, sets: 3, rest: 90, leadIn: 5 };
@@ -53,7 +54,9 @@ document.querySelectorAll('#leadInSeg button').forEach(b =>
     save(); renderSetup();
   }));
 
-$('startBtn').addEventListener('click', () => { console.log('start', settings); });
+$('startBtn').addEventListener('click', () => { initAudio(); click(); say('Down'); });
 
 $('appTitle').textContent = STRINGS.appTitle;
 renderSetup();
+
+if (!speechAvailable()) $('speechHint').hidden = false;
