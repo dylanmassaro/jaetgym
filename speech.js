@@ -2,8 +2,9 @@ let ctx = null;
 const voiceOk = typeof window !== 'undefined' && 'speechSynthesis' in window;
 
 export function initAudio() {
-  if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-  if (ctx.state === 'suspended') ctx.resume();
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (AC && !ctx) ctx = new AC();
+  if (ctx && ctx.state === 'suspended') ctx.resume();
   if (voiceOk) {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(' ');
