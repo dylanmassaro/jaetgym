@@ -264,6 +264,7 @@ $('startNowBtn').addEventListener('click', (ev) => {
     const e = elapsed();
     shiftMs -= (seg.startAt + seg.seconds - e) * 1000;
   } else if (seg.kind === 'await') {
+    if (!awaiting) return;
     shiftMs += performance.now() - awaitStartMs;
     awaiting = false;
   }
