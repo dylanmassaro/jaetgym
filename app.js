@@ -1,5 +1,6 @@
 import { STRINGS } from './theme.js';
 import { initAudio, say, click, cancelSpeech, speechAvailable } from './speech.js';
+import { buildTimeline } from './engine.js';
 
 const KEY = 'tempo.settings.v1';
 const DEFAULTS = { tempo: [3, 1, 1, 2], startsBy: 'lower', reps: 8, sets: 3, rest: 90, leadIn: 5 };
@@ -54,9 +55,113 @@ document.querySelectorAll('#leadInSeg button').forEach(b =>
     save(); renderSetup();
   }));
 
-$('startBtn').addEventListener('click', () => { initAudio(); click(); say('Down'); });
+$('startBtn').addEventListener('click', startWorkout);
 
 $('appTitle').textContent = STRINGS.appTitle;
 renderSetup();
 
 if (!speechAvailable()) $('speechHint').hidden = false;
+
+let tl = null, raf = 0, startMs = 0, shiftMs = 0, segIdx = 0, cueIdx = 0;
+let running = false, paused = false, awaiting = false, awaitStartMs = 0;
+let wakeLock = null;
+
+async function requestWakeLock() {
+  try { wakeLock = await navigator.wakeLock?.request('screen'); } catch { wakeLock = null; }
+}
+function releaseWakeLock() { wakeLock?.release(); wakeLock = null; }
+
+function startWorkout() {
+  tl = buildTimeline({ ...settings, strings: STRINGS });
+  initAudio();
+  startMs = performance.now();
+  shiftMs = 0; segIdx = 0; cueIdx = 0;
+  running = true; paused = false; awaiting = false;
+  document.body.dataset.screen = 'run';
+  requestWakeLock();
+  onSegment(tl.segments[0]);
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(tick);
+}
+
+function elapsed() { return (performance.now() - startMs - shiftMs) / 1000; }
+
+function tick() {
+  if (!running) return;
+  if (paused || awaiting) { raf = requestAnimationFrame(tick); return; }
+  const e = elapsed();
+  while (segIdx < tl.segments.length - 1 && tl.segments[segIdx + 1].startAt <= e) {
+    segIdx++;
+    onSegment(tl.segments[segIdx]);
+    if (awaiting) { render(e); raf = requestAnimationFrame(tick); return; }
+  }
+  while (cueIdx < tl.cues.length && tl.cues[cueIdx].at <= e) {
+    say(tl.cues[cueIdx].text);
+    cueIdx++;
+  }
+  if (e >= tl.totalSeconds) { finishWorkout(); return; }
+  render(e);
+  raf = requestAnimationFrame(tick);
+}
+
+function onSegment(seg) {
+  click();
+  document.body.dataset.phase = seg.kind;
+  const isRestish = seg.kind === 'rest' || seg.kind === 'await';
+  $('restControls').hidden = !isRestish;
+  $('tapHint').hidden = isRestish;
+  if (seg.kind === 'await') { awaiting = true; awaitStartMs = performance.now(); }
+  if (seg.rep > 0) buildRepBar(seg);
+  else $('repBar').innerHTML = '';
+}
+
+function buildRepBar(seg) {
+  const phases = tl.segments.filter(x => x.set === seg.set && x.rep === seg.rep);
+  const total = phases.reduce((a, x) => a + x.seconds, 0);
+  $('repBar').innerHTML = phases.map(x =>
+    `<span style="flex:${(x.seconds / total).toFixed(3)}" data-start="${x.startAt}"></span>`).join('');
+}
+
+function render(e) {
+  const seg = tl.segments[segIdx];
+  const remaining = Math.ceil(seg.startAt + seg.seconds - e);
+  $('phaseWord').textContent = seg.kind === 'await' ? STRINGS.rest.toUpperCase() : seg.label.toUpperCase();
+  $('bigNum').textContent = seg.kind === 'await' ? '' : String(Math.max(remaining, 1));
+  $('setCounter').textContent = `Set ${seg.set} / ${settings.sets}`;
+  $('repCounter').textContent = seg.rep > 0
+    ? `Rep ${seg.rep} / ${settings.reps}`
+    : (seg.kind === 'leadin' ? STRINGS.getReady : STRINGS.rest);
+  document.querySelectorAll('#repBar span').forEach(sp => {
+    const st = Number(sp.dataset.start);
+    sp.classList.toggle('current', seg.startAt === st);
+    sp.classList.toggle('done', st < seg.startAt);
+  });
+}
+
+function finishWorkout() {
+  running = false;
+  cancelAnimationFrame(raf);
+  releaseWakeLock();
+  document.body.dataset.screen = 'done';
+  $('doneSummary').textContent =
+    `${settings.sets} × ${settings.reps} @ ${settings.tempo.join('-')}`;
+}
+
+function stopWorkout() {
+  running = false; paused = false; awaiting = false;
+  cancelAnimationFrame(raf);
+  cancelSpeech();
+  releaseWakeLock();
+  document.body.dataset.screen = 'setup';
+  document.body.dataset.phase = 'leadin';
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || !running) return;
+  requestWakeLock();
+  const e = elapsed();
+  while (cueIdx < tl.cues.length && tl.cues[cueIdx].at < e - 1) cueIdx++;
+});
+
+$('againBtn').addEventListener('click', startWorkout);
+$('backBtn').addEventListener('click', () => { document.body.dataset.screen = 'setup'; document.body.dataset.phase = 'leadin'; });
