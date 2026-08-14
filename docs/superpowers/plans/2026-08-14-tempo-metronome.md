@@ -16,7 +16,7 @@
 - All colors are CSS variables defined ONLY in `theme.css`. All user-visible/spoken strings live ONLY in `theme.js` (engine has `DEFAULT_STRINGS` as fallback).
 - Tempo notation is always eccentric-first: `[down, pauseBottom, up, pauseTop]`. Ranges: tempo 0–10 s each, reps 1–50 (default 8), sets 1–10 (default 3), rest 0–600 s step 15 (default 90), leadIn 5|10|15 (default 5).
 - Target browser: iPhone Safari 16.4+ (also works on desktop Chrome/Safari for dev).
-- Unit tests run with `node --test tests/` (Node ≥ 18; verify with `node --version`).
+- Unit tests run with `node --test` (Node ≥ 18; verify with `node --version`).
 - Manual testing serves the folder with `python3 -m http.server 8080` from repo root.
 - App title shown in UI: `TEMPO` (never "Spidey").
 - Commit after every task with the message given in the task.
@@ -110,7 +110,7 @@ test('lastRep flag marks every phase of the final rep of each set', () => {
 
 - [ ] **Step 2: Run tests to verify they fail**
 
-Run: `node --test tests/`
+Run: `node --test`
 Expected: FAIL — `Cannot find module '../engine.js'`
 
 - [ ] **Step 3: Write the implementation**
@@ -173,7 +173,7 @@ export function buildTimeline(config) {
 
 - [ ] **Step 4: Run tests to verify they pass**
 
-Run: `node --test tests/`
+Run: `node --test`
 Expected: all 7 tests PASS
 
 - [ ] **Step 5: Commit**
@@ -260,7 +260,7 @@ test('await produces no cues and cues are sorted by time', () => {
 
 - [ ] **Step 2: Run tests to verify they fail**
 
-Run: `node --test tests/`
+Run: `node --test`
 Expected: Task 1's tests PASS; all `cues.test.mjs` tests FAIL (cues is empty)
 
 - [ ] **Step 3: Implement cue generation**
@@ -318,7 +318,7 @@ Note: `Array.prototype.sort` is stable in all supported runtimes, so same-`at` c
 
 - [ ] **Step 4: Run tests to verify they pass**
 
-Run: `node --test tests/`
+Run: `node --test`
 Expected: all tests in both files PASS
 
 - [ ] **Step 5: Commit**
@@ -1031,7 +1031,7 @@ With rest 30: during rest tap +30 s — the countdown jumps up by 30 (never abov
 
 - [ ] **Step 3: Run all engine tests still green**
 
-Run: `node --test tests/`
+Run: `node --test`
 Expected: all PASS (engine untouched, this is a regression check)
 
 - [ ] **Step 4: Commit**
@@ -1140,7 +1140,7 @@ Serve, load `http://localhost:8080` once, check DevTools → Application → Ser
 
 - [ ] **Step 7: Run the full test suite one last time**
 
-Run: `node --test tests/`
+Run: `node --test`
 Expected: all PASS
 
 - [ ] **Step 8: Commit**
@@ -1154,7 +1154,7 @@ git commit -m "feat: installable offline PWA (manifest, service worker, icon)"
 
 ## Final acceptance (manual, after all tasks)
 
-1. `node --test tests/` — all green.
+1. `node --test` — all green.
 2. Desktop browser: full 2×2 run with rest 15 matches the spec's voice script word-for-word.
 3. iPhone Safari (same Wi-Fi: `http://<mac-ip>:8080`): audio unlocks on START, screen stays awake during a set, Add to Home Screen installs with the TEMPO icon, and the installed app runs a set offline.
 4. Field test at the gym drives v1.1 tweaks.
