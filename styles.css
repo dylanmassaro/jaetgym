@@ -1,0 +1,56 @@
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--ink);
+  overflow: hidden;
+  transition: background 0.25s;
+  user-select: none;
+}
+section { display: none; position: relative; height: 100%; padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom)); }
+body[data-screen='setup'] #setup { display: flex; flex-direction: column; gap: 12px; max-width: 420px; margin: 0 auto; }
+body[data-screen='run'] #run { display: flex; flex-direction: column; justify-content: space-between; }
+body[data-screen='done'] #done { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 16px; }
+
+h1 { font-family: var(--font-display); text-align: center; color: var(--accent); letter-spacing: 3px; font-size: 30px; font-weight: 400; }
+.lbl { font-size: 12px; color: var(--ink-dim); }
+.hint { font-size: 13px; color: var(--ink-dim); text-align: center; }
+
+.card { background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px; text-align: center; color: var(--ink); }
+.tempo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.row4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.stepper { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.stepper b { font-size: 24px; font-weight: 600; }
+.stepper button, .seg button { background: var(--bg); color: var(--ink); border: 1px solid var(--card-border); border-radius: 8px; min-width: 34px; min-height: 34px; font-size: 18px; }
+.seg { display: flex; gap: 4px; justify-content: center; }
+.seg button.active { background: var(--accent); border-color: var(--accent); }
+.wide { display: flex; justify-content: space-between; align-items: center; width: 100%; font-size: 15px; }
+#notation { text-align: center; font-family: var(--font-display); color: var(--accent); font-size: 22px; letter-spacing: 5px; }
+#startBtn { background: var(--accent); color: var(--ink); border: none; border-radius: 16px; padding: 18px; font-family: var(--font-display); font-size: 26px; letter-spacing: 3px; margin-top: auto; }
+#startBtn:disabled { opacity: 0.4; }
+
+.run-top { display: flex; justify-content: space-between; align-items: center; font-size: 15px; }
+#endBtn { background: rgba(0,0,0,0.35); color: var(--ink); border: none; border-radius: 10px; padding: 8px 18px; font-size: 14px; }
+.run-mid { text-align: center; }
+#phaseWord { font-family: var(--font-display); font-size: 44px; letter-spacing: 6px; }
+#bigNum { font-family: var(--font-display); font-size: 34vh; line-height: 1; }
+#repBar { display: flex; gap: 5px; justify-content: center; margin-top: 12px; }
+#repBar span { height: 8px; border-radius: 4px; background: rgba(255,255,255,0.35); }
+#repBar span.done { background: var(--ink); }
+#repBar span.current { background: var(--ink); opacity: 0.8; }
+.run-bottom { min-height: 90px; display: flex; flex-direction: column; gap: 10px; justify-content: flex-end; }
+#restControls { display: flex; gap: 10px; }
+#restControls button { flex: 1; background: rgba(0,0,0,0.35); color: var(--ink); border: none; border-radius: 12px; padding: 16px; font-size: 17px; }
+#overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; z-index: 5; }
+#overlay[hidden] { display: none; }
+#overlayWord { font-family: var(--font-display); font-size: 44px; letter-spacing: 4px; }
+#confirmBtns { display: flex; gap: 12px; }
+#confirmBtns button { border: none; border-radius: 12px; padding: 14px 24px; font-size: 17px; color: var(--ink); }
+#confirmEnd { background: var(--accent); }
+#keepGoing { background: var(--card); }
+
+#doneWord { font-family: var(--font-display); font-size: 60px; letter-spacing: 6px; color: var(--accent); }
+#againBtn, #backBtn { width: 70%; border: none; border-radius: 14px; padding: 16px; font-size: 18px; color: var(--ink); }
+#againBtn { background: var(--accent); }
+#backBtn { background: var(--card); }

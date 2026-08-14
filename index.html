@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0e1433">
+  <title>TEMPO</title>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-screen="setup" data-phase="leadin">
+  <div class="web-pattern" aria-hidden="true"></div>
+
+  <section id="setup">
+    <h1 id="appTitle">TEMPO</h1>
+    <div class="tempo-grid">
+      <div class="card"><span class="lbl">Down</span>
+        <div class="stepper"><button data-field="tempo0" data-delta="-1">−</button><b id="v-tempo0">3</b><button data-field="tempo0" data-delta="1">+</button></div></div>
+      <div class="card"><span class="lbl">Pause</span>
+        <div class="stepper"><button data-field="tempo1" data-delta="-1">−</button><b id="v-tempo1">1</b><button data-field="tempo1" data-delta="1">+</button></div></div>
+      <div class="card"><span class="lbl">Up</span>
+        <div class="stepper"><button data-field="tempo2" data-delta="-1">−</button><b id="v-tempo2">1</b><button data-field="tempo2" data-delta="1">+</button></div></div>
+      <div class="card"><span class="lbl">Pause</span>
+        <div class="stepper"><button data-field="tempo3" data-delta="-1">−</button><b id="v-tempo3">2</b><button data-field="tempo3" data-delta="1">+</button></div></div>
+    </div>
+    <p id="notation">3 · 1 · 1 · 2</p>
+    <button id="toggleStartsBy" class="card wide">
+      <span id="startsByLabel">Starts by lowering</span><span class="lbl" id="startsByHint">squat · bench</span>
+    </button>
+    <div class="row4">
+      <div class="card"><span class="lbl">Reps</span>
+        <div class="stepper"><button data-field="reps" data-delta="-1">−</button><b id="v-reps">8</b><button data-field="reps" data-delta="1">+</button></div></div>
+      <div class="card"><span class="lbl">Sets</span>
+        <div class="stepper"><button data-field="sets" data-delta="-1">−</button><b id="v-sets">3</b><button data-field="sets" data-delta="1">+</button></div></div>
+      <div class="card"><span class="lbl">Rest</span>
+        <div class="stepper"><button data-field="rest" data-delta="-15">−</button><b id="v-rest">90s</b><button data-field="rest" data-delta="15">+</button></div></div>
+      <div class="card"><span class="lbl">Lead-in</span>
+        <div class="seg" id="leadInSeg">
+          <button data-leadin="5">5</button><button data-leadin="10">10</button><button data-leadin="15">15</button>
+        </div></div>
+    </div>
+    <p id="speechHint" class="hint" hidden>Voice unavailable on this browser — clicks and visuals will still run your set.</p>
+    <button id="startBtn">START</button>
+  </section>
+
+  <section id="run">
+    <header class="run-top"><span id="setCounter">Set 1 / 3</span><button id="endBtn">End</button><span id="repCounter">Rep 1 / 8</span></header>
+    <div class="run-mid">
+      <p id="phaseWord">DOWN</p>
+      <p id="bigNum">3</p>
+      <div id="repBar"></div>
+    </div>
+    <div class="run-bottom">
+      <div id="restControls" hidden>
+        <button id="plus30Btn">+30 s</button><button id="startNowBtn">Start now</button>
+      </div>
+      <p id="tapHint" class="hint">Tap anywhere to pause</p>
+    </div>
+    <div id="overlay" hidden><p id="overlayWord"></p><p id="overlayHint"></p>
+      <div id="confirmBtns" hidden><button id="confirmEnd">End</button><button id="keepGoing">Keep going</button></div>
+    </div>
+  </section>
+
+  <section id="done">
+    <p id="doneWord">DONE</p>
+    <p id="doneSummary"></p>
+    <button id="againBtn">Again</button>
+    <button id="backBtn">Back</button>
+  </section>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
