@@ -269,3 +269,5 @@ $('startNowBtn').addEventListener('click', (ev) => {
     awaiting = false;
   }
 });
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
