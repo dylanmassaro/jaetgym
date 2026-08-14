@@ -21,8 +21,8 @@ function renderSetup() {
   $('v-sets').textContent = settings.sets;
   $('v-rest').textContent = settings.rest + 's';
   $('notation').textContent = settings.tempo.join(' · ');
-  $('startsByLabel').textContent = settings.startsBy === 'lift' ? 'Starts by lifting' : 'Starts by lowering';
-  $('startsByHint').textContent = settings.startsBy === 'lift' ? 'row · pull-up' : 'squat · bench';
+  $('startsByLabel').textContent = settings.startsBy === 'lift' ? STRINGS.startsLift : STRINGS.startsLower;
+  $('startsByHint').textContent = settings.startsBy === 'lift' ? STRINGS.hintLift : STRINGS.hintLower;
   document.querySelectorAll('#leadInSeg button').forEach(b =>
     b.classList.toggle('active', Number(b.dataset.leadin) === settings.leadIn));
   $('startBtn').disabled = settings.tempo.every(v => v === 0);

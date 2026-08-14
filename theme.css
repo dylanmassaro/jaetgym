@@ -17,6 +17,9 @@
   --c-hold: #14192e;
   --c-rest: #0e1433;
   --c-await: #0e1433;
+  --scrim-btn: rgba(0,0,0,0.35);
+  --bar-dim: rgba(255,255,255,0.35);
+  --scrim-overlay: rgba(0,0,0,0.75);
   --font-display: 'Bangers', 'Arial Black', 'Avenir Next Condensed', sans-serif;
   --font-body: -apple-system, 'Helvetica Neue', sans-serif;
 }

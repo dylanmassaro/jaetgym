@@ -17,4 +17,8 @@ export const STRINGS = {
   startNow: 'Start now',
   again: 'Again',
   back: 'Back',
+  startsLower: 'Starts by lowering',
+  startsLift: 'Starts by lifting',
+  hintLower: 'squat · bench',
+  hintLift: 'row · pull-up',
 };
