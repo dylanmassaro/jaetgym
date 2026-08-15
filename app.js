@@ -1,5 +1,5 @@
 import { STRINGS } from './theme.js';
-import { initAudio, say, click, cancelSpeech, speechAvailable } from './speech.js';
+import { initAudio, say, click, cancelSpeech, speechAvailable, resumeAudio } from './speech.js';
 import { buildTimeline } from './engine.js';
 
 const KEY = 'tempo.settings.v1';
@@ -9,8 +9,10 @@ const LIMITS = { tempo: [0, 10], reps: [1, 50], sets: [1, 10], rest: [0, 600] };
 let settings = load();
 
 function load() {
-  try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || '{}') }
-  } catch { return { ...DEFAULTS }; }
+  try {
+    const parsed = JSON.parse(localStorage.getItem(KEY) || '{}');
+    return { ...DEFAULTS, tempo: [...DEFAULTS.tempo], ...parsed };
+  } catch { return { ...DEFAULTS, tempo: [...DEFAULTS.tempo] }; }
 }
 function save() { localStorage.setItem(KEY, JSON.stringify(settings)); }
 
@@ -28,6 +30,28 @@ function renderSetup() {
   document.querySelectorAll('#leadInSeg button').forEach(b =>
     b.classList.toggle('active', Number(b.dataset.leadin) === settings.leadIn));
   $('startBtn').disabled = settings.tempo.every(v => v === 0);
+}
+
+function applyStrings() {
+  $('appTitle').textContent = STRINGS.appTitle;
+  $('plus30Btn').textContent = STRINGS.plus30;
+  $('startNowBtn').textContent = STRINGS.startNow;
+  $('tapHint').textContent = STRINGS.tapPause;
+  $('endBtn').textContent = STRINGS.end;
+  $('keepGoing').textContent = STRINGS.keepGoing;
+  $('confirmEnd').textContent = STRINGS.end;
+  $('doneWord').textContent = STRINGS.doneWord;
+  $('againBtn').textContent = STRINGS.again;
+  $('backBtn').textContent = STRINGS.back;
+  $('speechHint').textContent = STRINGS.speechHintText;
+  $('lbl-down').textContent = STRINGS.labelDown;
+  $('lbl-pause1').textContent = STRINGS.labelPause;
+  $('lbl-up').textContent = STRINGS.labelUp;
+  $('lbl-pause2').textContent = STRINGS.labelPause;
+  $('lbl-reps').textContent = STRINGS.labelReps;
+  $('lbl-sets').textContent = STRINGS.labelSets;
+  $('lbl-rest').textContent = STRINGS.labelRest;
+  $('lbl-leadin').textContent = STRINGS.labelLeadIn;
 }
 
 document.querySelectorAll('[data-field]').forEach(btn => {
@@ -57,7 +81,7 @@ document.querySelectorAll('#leadInSeg button').forEach(b =>
 
 $('startBtn').addEventListener('click', startWorkout);
 
-$('appTitle').textContent = STRINGS.appTitle;
+applyStrings();
 renderSetup();
 
 if (!speechAvailable()) $('speechHint').hidden = false;
@@ -86,6 +110,12 @@ function startWorkout() {
 
 function elapsed() { return (performance.now() - startMs - shiftMs) / 1000; }
 
+function resyncCues() {
+  const e = elapsed();
+  cueIdx = tl.cues.findIndex(c => c.at >= e);
+  if (cueIdx < 0) cueIdx = tl.cues.length;
+}
+
 function tick() {
   if (!running) return;
   if (paused || awaiting) { raf = requestAnimationFrame(tick); return; }
@@ -105,7 +135,7 @@ function tick() {
 }
 
 function onSegment(seg) {
-  click();
+  if (Math.abs(elapsed() - seg.startAt) <= 0.25) click();
   document.body.dataset.phase = seg.kind;
   const isRestish = seg.kind === 'rest' || seg.kind === 'await';
   $('restControls').hidden = !isRestish;
@@ -167,6 +197,8 @@ function stopWorkout() {
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible' || !running) return;
   requestWakeLock();
+  resumeAudio();
+  if (paused || awaiting) return;
   const e = elapsed();
   while (cueIdx < tl.cues.length && tl.cues[cueIdx].at < e - 1) cueIdx++;
 });
@@ -255,6 +287,7 @@ $('plus30Btn').addEventListener('click', (ev) => {
   const e = elapsed();
   const newE = Math.max(seg.startAt, e - 30);
   shiftMs += (e - newE) * 1000;
+  resyncCues();
 });
 
 $('startNowBtn').addEventListener('click', (ev) => {
@@ -263,10 +296,12 @@ $('startNowBtn').addEventListener('click', (ev) => {
   if (seg.kind === 'rest') {
     const e = elapsed();
     shiftMs -= (seg.startAt + seg.seconds - e) * 1000;
+    resyncCues();
   } else if (seg.kind === 'await') {
     if (!awaiting) return;
     shiftMs += performance.now() - awaitStartMs;
     awaiting = false;
+    resyncCues();
   }
 });
 

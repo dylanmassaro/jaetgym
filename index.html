@@ -16,13 +16,13 @@
   <section id="setup">
     <h1 id="appTitle">TEMPO</h1>
     <div class="tempo-grid">
-      <div class="card"><span class="lbl">Down</span>
+      <div class="card"><span class="lbl" id="lbl-down">Down</span>
         <div class="stepper"><button data-field="tempo0" data-delta="-1">−</button><b id="v-tempo0">3</b><button data-field="tempo0" data-delta="1">+</button></div></div>
-      <div class="card"><span class="lbl">Pause</span>
+      <div class="card"><span class="lbl" id="lbl-pause1">Pause</span>
         <div class="stepper"><button data-field="tempo1" data-delta="-1">−</button><b id="v-tempo1">1</b><button data-field="tempo1" data-delta="1">+</button></div></div>
-      <div class="card"><span class="lbl">Up</span>
+      <div class="card"><span class="lbl" id="lbl-up">Up</span>
         <div class="stepper"><button data-field="tempo2" data-delta="-1">−</button><b id="v-tempo2">1</b><button data-field="tempo2" data-delta="1">+</button></div></div>
-      <div class="card"><span class="lbl">Pause</span>
+      <div class="card"><span class="lbl" id="lbl-pause2">Pause</span>
         <div class="stepper"><button data-field="tempo3" data-delta="-1">−</button><b id="v-tempo3">2</b><button data-field="tempo3" data-delta="1">+</button></div></div>
     </div>
     <p id="notation">3 · 1 · 1 · 2</p>
@@ -30,13 +30,13 @@
       <span id="startsByLabel">Starts by lowering</span><span class="lbl" id="startsByHint">squat · bench</span>
     </button>
     <div class="row4">
-      <div class="card"><span class="lbl">Reps</span>
+      <div class="card"><span class="lbl" id="lbl-reps">Reps</span>
         <div class="stepper"><button data-field="reps" data-delta="-1">−</button><b id="v-reps">8</b><button data-field="reps" data-delta="1">+</button></div></div>
-      <div class="card"><span class="lbl">Sets</span>
+      <div class="card"><span class="lbl" id="lbl-sets">Sets</span>
         <div class="stepper"><button data-field="sets" data-delta="-1">−</button><b id="v-sets">3</b><button data-field="sets" data-delta="1">+</button></div></div>
-      <div class="card"><span class="lbl">Rest</span>
+      <div class="card"><span class="lbl" id="lbl-rest">Rest</span>
         <div class="stepper"><button data-field="rest" data-delta="-15">−</button><b id="v-rest">90s</b><button data-field="rest" data-delta="15">+</button></div></div>
-      <div class="card"><span class="lbl">Lead-in</span>
+      <div class="card"><span class="lbl" id="lbl-leadin">Lead-in</span>
         <div class="seg" id="leadInSeg">
           <button data-leadin="5">5</button><button data-leadin="10">10</button><button data-leadin="15">15</button>
         </div></div>

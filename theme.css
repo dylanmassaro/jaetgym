@@ -1,6 +1,6 @@
 @font-face {
   font-family: 'Bangers';
-  src: url('assets/Bangers.woff2') format('woff2');
+  src: url('assets/Bangers.ttf') format('truetype');
   font-display: swap;
 }
 

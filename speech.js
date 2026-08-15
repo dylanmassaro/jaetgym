@@ -13,6 +13,11 @@ export function initAudio() {
   }
 }
 
+export function resumeAudio() {
+  if (ctx && ctx.state !== 'running') ctx.resume();
+  if (voiceOk) speechSynthesis.resume();
+}
+
 export function say(text) {
   if (!voiceOk) return;
   const u = new SpeechSynthesisUtterance(text);

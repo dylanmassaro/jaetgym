@@ -54,3 +54,8 @@ test('await produces no cues and cues are sorted by time', () => {
   assert.ok(!cues.some(c => c.text === 'Rest'));
   for (let i = 1; i < cues.length; i++) assert.ok(cues[i].at >= cues[i - 1].at);
 });
+
+test('single-rep sets never announce last rep', () => {
+  const { cues } = buildTimeline(base);
+  assert.ok(!cues.some(c => c.text === 'Last rep'));
+});
